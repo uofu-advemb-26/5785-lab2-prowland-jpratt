@@ -39,7 +39,7 @@ set(RENODE_FLAGS
 add_test(NAME simulate_mytest COMMAND
     ${RENODE}
      ${RENODE_FLAGS}
-    -e "$ELF=@$<TARGET_FILE:mytest>; $WORKING=@${CMAKE_SOURCE_DIR}; include @${CMAKE_SOURCE_DIR}/test/simulate.resc; start"
+    -e "$ELF=@$<TARGET_FILE:mytest>; $WORKING=@${CMAKE_SOURCE_DIR}; include @${CMAKE_SOURCE_DIR}/simulate.resc; start"
     )
 
 
