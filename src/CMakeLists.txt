@@ -35,4 +35,5 @@ find_program(OPENOCD openocd)
 find_program(PICOTOOL picotool)
 
 add_custom_target(flash ${PICOTOOL} load -f $<TARGET_FILE:hello_freertos> DEPENDS hello_freertos)
-add_custom_target(openocd_flash ${OPENOCD} -s ${OPENOCD_PATH} -f interface/cmsis-dap.cfg -f target/rp2040.cfg -c 'adapter speed 5000' -c 'program "$<TARGET_FILE:hello_freertos>" verify reset exit' DEPENDS hello_freertos)
+# Braces quote the ELF path for OpenOCD's Tcl parser, so paths with spaces work.
+add_custom_target(openocd_flash ${OPENOCD} ${OPENOCD_SEARCH} -f interface/cmsis-dap.cfg -f target/rp2040.cfg -c "adapter speed 5000" -c "program {$<TARGET_FILE:hello_freertos>} verify reset exit" DEPENDS hello_freertos VERBATIM)
