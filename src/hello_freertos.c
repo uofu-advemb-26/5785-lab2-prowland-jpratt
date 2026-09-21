@@ -21,6 +21,9 @@ bool on = false;
 #define MAIN_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 #define BLINK_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 
+
+// Blink LED on Board using the wireless connectivity chip. Flash LED every 500ms, except for every 11th iteration where the
+// LED remains in its current state, or misses a beat.
 void blink_task(__unused void *params) {
     hard_assert(cyw43_arch_init() == PICO_OK);
     while (true) {
@@ -30,6 +33,8 @@ void blink_task(__unused void *params) {
     }
 }
 
+// Initialize the Blink task on a new Thread
+// Concurrently with Blink, flip char casing on serial input and send back to serial.
 void main_task(__unused void *params) {
     xTaskCreate(blink_task, "BlinkThread",
                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
@@ -41,6 +46,7 @@ void main_task(__unused void *params) {
     }
 }
 
+// Give main task highest priority on task scheduler, kick-off program.
 int main( void )
 {
     stdio_init_all();
