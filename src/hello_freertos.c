@@ -14,6 +14,7 @@
 #include "pico/cyw43_arch.h"
 
 #include "toggle_case.h"
+#include "toggle_blink.h"
 
 int count = 0;
 bool on = false;
@@ -30,7 +31,8 @@ void blink_task(__unused void *params) {
     hard_assert(cyw43_arch_init() == PICO_OK);
     while (true) {
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
-        if (count++ % 11) on = !on;
+        if (toggle_blink(count)) on = !on;
+          count++;
         vTaskDelay(500);
     }
 }
