@@ -13,6 +13,9 @@
 #include "pico/multicore.h"
 #include "pico/cyw43_arch.h"
 
+#include "toggle_case.h"
+#include "toggle_blink.h"
+
 int count = 0;
 bool on = false;
 
@@ -21,26 +24,32 @@ bool on = false;
 #define MAIN_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 #define BLINK_TASK_STACK_SIZE configMINIMAL_STACK_SIZE
 
+
+// Blink LED on Board using the wireless connectivity chip. Flash LED every 500ms, except for every 11th iteration where the
+// LED remains in its current state, or misses a beat.
 void blink_task(__unused void *params) {
     hard_assert(cyw43_arch_init() == PICO_OK);
     while (true) {
         cyw43_arch_gpio_put(CYW43_WL_GPIO_LED_PIN, on);
-        if (count++ % 11) on = !on;
+        if (toggle_blink(count)) on = !on;
+          count++;
         vTaskDelay(500);
     }
 }
 
+// Initialize the Blink task on a new Thread
+// Concurrently with Blink, flip char casing on serial input and send back to serial.
 void main_task(__unused void *params) {
     xTaskCreate(blink_task, "BlinkThread",
                 BLINK_TASK_STACK_SIZE, NULL, BLINK_TASK_PRIORITY, NULL);
     char c;
+
     while(c = getchar()) {
-        if (c <= 'z' && c >= 'a') putchar(c - 32);
-        else if (c >= 'A' && c <= 'Z') putchar(c + 32);
-        else putchar(c);
+        putchar(toggle_case(c));
     }
 }
 
+// Give main task highest priority on task scheduler, kick-off program.
 int main( void )
 {
     stdio_init_all();

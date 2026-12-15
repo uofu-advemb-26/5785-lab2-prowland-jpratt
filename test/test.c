@@ -14,12 +14,12 @@ void test_variable_assignment()
     TEST_ASSERT_TRUE_MESSAGE(x == 1,"Variable assignment failed.");
 }
 
-void test_multiplication(void)
+void test_integer_division_correct(void)
 {
     int x = 30;
     int y = 6;
     int z = x / y;
-    TEST_ASSERT_TRUE_MESSAGE(z == 5, "Multiplication of two integers returned incorrect value.");
+    TEST_ASSERT_TRUE_MESSAGE(z == 5, "Division of two integers returned correct value.");
 }
 
 int main (void)
@@ -30,7 +30,7 @@ int main (void)
         printf("Start tests\n");
         UNITY_BEGIN();
         RUN_TEST(test_variable_assignment);
-        RUN_TEST(test_multiplication);
+        RUN_TEST(test_integer_division_correct);
         sleep_ms(5000);
         UNITY_END();
     }

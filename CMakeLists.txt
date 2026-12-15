@@ -36,6 +36,13 @@ endif()
 if(DEFINED ENV{OPENOCD_PATH})
     set(OPENOCD_PATH $ENV{OPENOCD_PATH})
 endif()
+# Only pass -s when a scripts directory was given; OpenOCD already knows its
+# own install's scripts. An empty -s would swallow the next -f argument.
+if(OPENOCD_PATH)
+    set(OPENOCD_SEARCH -s ${OPENOCD_PATH})
+else()
+    set(OPENOCD_SEARCH "")
+endif()
 
 # ====================================================================================
 cmake_minimum_required(VERSION 3.13)
